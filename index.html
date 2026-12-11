@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Job Glow</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Job Glow">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap">
+<style>
+/* VOICE: upbeat personal coach, same family as Glow Up.
+   IDEA: a morning feed of job cards, like a glowing to-do list.
+   PICTURE: gradient hero with today's count ring; the job cards are the working picture.
+   COLOUR and TYPE: Glow Up tokens: pink #FF2E93, violet #8B5CFF, cyan #18D2F2 on white; Unbounded + Figtree. Light only, as Glow Up.
+   LAYOUT: one 480px phone column, sticky bottom tabs, detail opens as a bottom sheet. */
+:root{color-scheme:light;--bg:#fff;--soft:#F5F4FA;--line:#EEEDF4;--ink:#15121F;--ink-2:#66637A;--ink-3:#A3A0B5;
+--pink:#FF2E93;--pink-deep:#D10F6E;--violet:#8B5CFF;--cyan:#18D2F2;--lime:#B4F03A;--orange:#FF8A1F;--yellow:#FFD43B;
+--glow:linear-gradient(135deg,#FF2E93 0%,#8B5CFF 55%,#18C8F5 100%);
+--display:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:16px/1.45 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:10px}
+h1,h2,p{margin:0}
+.app{max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.02em;background:var(--glow);-webkit-background-clip:text;background-clip:text;color:transparent}
+.spark{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:14px}
+.spark i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:18px;background:var(--glow);color:#fff;display:flex;align-items:center;gap:16px;box-shadow:0 14px 34px -12px rgba(139,92,255,.55)}
+.hero::after{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.ring{flex:none;width:92px;height:92px;position:relative}
+.ring svg{width:92px;height:92px;transform:rotate(-90deg)}
+.ring .tr{fill:none;stroke:rgba(255,255,255,.28);stroke-width:9}.ring .pr{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05}
+.ring b{font-family:var(--display);font-size:24px;display:block}.ring span{font-size:11.5px;font-weight:600;opacity:.9}
+.hinfo{display:grid;gap:6px}
+.hinfo h1{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+.hinfo p{font-size:14.5px;font-weight:600;opacity:.95}
+.alert{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:#FFF0F7;box-shadow:inset 0 0 0 2px var(--pink);text-align:left;width:100%}
+.alert b{color:var(--pink-deep);font-weight:800;flex:1}
+.sec{display:grid;gap:10px}
+.sec h2{font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec h2 small{font-size:13.5px;color:var(--ink-3);font-weight:700}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{display:grid;gap:12px;padding:14px;border-radius:22px;background:#fff;box-shadow:0 0 0 1.5px var(--line),0 10px 24px -18px rgba(21,18,31,.35)}
+.row{display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.tile{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:18px;color:#fff}
+.t0{background:var(--pink);box-shadow:0 6px 16px -6px var(--pink)}.t1{background:var(--violet);box-shadow:0 6px 16px -6px var(--violet)}
+.t2{background:var(--cyan);box-shadow:0 6px 16px -6px var(--cyan)}.t3{background:var(--orange);box-shadow:0 6px 16px -6px var(--orange)}
+.t4{background:#2F6FD6;box-shadow:0 6px 16px -6px #2F6FD6}
+.txt{flex:1;display:grid;gap:2px}
+.nm{font-weight:800;font-size:16.5px;line-height:1.25}
+.sub{font-size:14px;color:var(--ink-2)}
+.why{font-size:14.5px;color:var(--ink);background:var(--soft);border-radius:14px;padding:10px 12px}
+.score{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--pink-deep);background:conic-gradient(var(--pink) calc(var(--p)*1%),#FFE0EF 0)}
+.score span{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:30px;padding:0 11px;border-radius:99px;background:var(--soft);font-size:13px;font-weight:700;color:var(--ink-2);display:inline-flex;align-items:center;white-space:nowrap}
+.chip.hot{background:#EEFBD2;color:#4C7A00}.chip.v{background:#EFE8FF;color:#5B2FD6}
+.acts{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;font-weight:800;font-size:15px}
+.btn.go{background:var(--pink);color:#fff;box-shadow:0 8px 20px -8px var(--pink);flex:1}
+.btn.line{box-shadow:inset 0 0 0 2px var(--line);color:var(--ink-2)}
+.btn.dark{background:var(--ink);color:#fff;flex:1}
+.btn[disabled]{opacity:.5;cursor:default}
+.st{font-size:13px;font-weight:800;padding:5px 11px;border-radius:99px;white-space:nowrap}
+.st-queued,.st-applying{background:#FFF5D6;color:#8A6400}.st-applied{background:#EEFBD2;color:#4C7A00}
+.st-needs_you{background:#FFE0EF;color:var(--pink-deep)}.st-interview{background:#DDF8FD;color:#007A90}.st-rejected{background:var(--soft);color:var(--ink-3)}
+.empty{padding:26px 18px;border-radius:22px;background:var(--soft);text-align:center;color:var(--ink-2);display:grid;gap:6px}
+.empty b{color:var(--ink);font-size:17px}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:6px;border-radius:99px;background:var(--ink);box-shadow:0 14px 30px -10px rgba(21,18,31,.5);z-index:5;width:min(440px,calc(100% - 24px))}
+.tabs button{flex:1;min-height:46px;border-radius:99px;color:#CFCBE0;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#view{display:grid;gap:22px}
+.tabs em[hidden]{display:none}
+.tabs em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--pink);color:#fff;font-size:12px;display:inline-grid;place-items:center}
+.sheet{position:fixed;inset:0;background:rgba(21,18,31,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.pane{width:min(480px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
+.grab{justify-self:center;width:44px;height:5px;border-radius:9px;background:var(--line)}
+.pane h2{font-family:var(--display);font-size:20px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:99px}
+.kw .y{background:#EEFBD2;color:#4C7A00}.kw .n{background:var(--soft);color:var(--ink-3);text-decoration:line-through}
+label.l{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:220px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);font-size:16px;line-height:1.5;resize:vertical}
+textarea.short{min-height:110px}
+textarea:focus{border-color:var(--violet);outline:none}
+.hint{font-size:13.5px;color:var(--ink-3)}
+a.ext{color:var(--violet);font-weight:700;text-underline-offset:3px}
+a.btn{text-decoration:none}
+.kit{display:grid;gap:8px;padding:14px;border-radius:20px;background:var(--soft)}
+.kit h3{margin:0;font-size:15px;font-weight:800}
+.kit textarea{background:#fff}
+.kit h3 small{font-weight:600;color:var(--ink-3);font-size:13px;margin-left:6px}
+.paper{background:#fff;border-radius:14px;box-shadow:0 1px 0 var(--line),0 8px 22px -14px rgba(21,18,31,.35);padding:18px 18px 20px;max-height:380px;overflow:auto;-webkit-overflow-scrolling:touch;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.paper .pn{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0}
+.paper .pc{font-size:11.5px;color:var(--ink-3);margin:2px 0 12px;word-break:break-word}
+.paper .pd{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.paper p{margin:0 0 10px}
+.edited{display:inline-block;font-size:12px;font-weight:800;color:var(--violet);background:#efe9ff;border-radius:99px;padding:3px 9px;margin-left:6px;vertical-align:2px}
+.linkbtn{background:none;border:0;padding:0;color:var(--violet);font-weight:700;font-size:13.5px;text-decoration:underline;cursor:pointer;justify-self:start}
+.fact{display:flex;align-items:center;gap:10px;min-height:44px}
+.fact span{flex:1;font-size:14.5px;overflow-wrap:anywhere}.fact b{display:block;font-size:12.5px;color:var(--ink-3);font-weight:700}
+.mini{flex:none;min-height:36px;padding:0 14px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;font-size:13.5px;color:var(--violet)}
+.acts.wrap{flex-wrap:wrap}.acts.wrap .btn{flex:1 1 140px}
+.viewer{position:fixed;inset:0;z-index:25;background:#15121f;display:flex;flex-direction:column}
+.viewer[hidden]{display:none}
+.viewer .vbar{display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.viewer .vbar .btn{flex:1}
+.viewer .vbar .btn.line{color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.viewer .vpage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 10px calc(16px + env(safe-area-inset-bottom,0px))}
+.viewer img{display:block;width:100%;height:auto;background:#fff;border-radius:6px;transition:width .2s}
+.viewer img.zoom{width:200%;max-width:none}
+.viewer .vhint{color:rgba(255,255,255,.6);text-align:center;font-size:13px;margin:0 0 8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;font-size:14.5px;z-index:20;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.toast[hidden]{display:none}
+.lock{position:fixed;inset:0;z-index:30;background:var(--glow);display:grid;place-items:center;padding:24px}
+.lock[hidden]{display:none}
+.lockbox{width:min(400px,100%);background:#fff;border-radius:28px;padding:26px 22px;display:grid;gap:14px;box-shadow:0 20px 50px -20px rgba(21,18,31,.6)}
+.lockbox h1{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.02em}
+.lockbox input{width:100%;min-height:52px;padding:0 16px;border-radius:16px;border:2px solid var(--line);font-size:17px}
+.lockbox input:focus{border-color:var(--violet);outline:none}
+#lockerr{min-height:20px;font-size:14px;font-weight:700;color:var(--pink-deep)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top"><span class="brand">Job Glow</span><span class="spark" id="last"><i></i>Loading…</span></div>
+  <section class="hero" aria-live="polite">
+    <div class="ring"><svg viewBox="0 0 92 92"><circle class="tr" cx="46" cy="46" r="38"/><circle class="pr" id="ringp" cx="46" cy="46" r="38" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg>
+      <div class="c"><div><b id="ringn">0</b><span>new today</span></div></div></div>
+    <div class="hinfo"><h1 id="htitle">Your remote jobs, checked and ready</h1><p id="hsub">New jobs land here at 7am and 3pm.</p></div>
+  </section>
+  <div id="view"></div>
+</main>
+<nav class="tabs" aria-label="Sections">
+  <button data-tab="today" aria-pressed="true">Today</button>
+  <button data-tab="applied" aria-pressed="false">Applied</button>
+</nav>
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Your CV">
+  <div class="vbar"><button class="btn line" data-act="vclose">Close</button><button class="btn go" data-act="vsave">Save CV (PDF)</button></div>
+  <div class="vpage" id="vpage"><p class="vhint">Tap the page to zoom in or out</p><img id="cvimg" alt="Your CV"></div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="pane" id="pane" role="dialog" aria-modal="true" aria-labelledby="ptitle"></div></div>
+<div class="toast" id="toast" hidden></div>
+<div class="lock" id="lock" hidden><form class="lockbox" id="lockform">
+  <span class="brand">Job Glow</span><h1>Your jobs are locked</h1>
+  <p class="hint">Type your passcode once. This phone remembers it.</p>
+  <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Passcode" aria-label="Passcode" required>
+  <button class="btn go" type="submit">Unlock</button><p id="lockerr" role="alert"></p></form></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const safeUrl = u => /^https:\/\//i.test(String(u || "")) ? String(u) : "";
+const VERSION = {customer_service:"Customer Service CV", admin_finance:"Admin & Finance CV", junior_data:"Junior Data CV"};
+const CVFILE = {customer_service:"CV_Customer_Service.pdf", admin_finance:"CV_Admin_Finance.pdf", junior_data:"CV_Junior_Data.pdf"};
+const who = () => (data && data.file_prefix) ? data.file_prefix + "_" : "";
+const STATUS = {applied:"Applied ✓", interview:"Interview 🎉", rejected:"Rejected"};
+const SOURCE = {greenhouse:"Company site", lever:"Company site", ashby:"Company site", workable:"Company site",
+  reed:"Reed", adzuna:"Adzuna", remotive:"Remotive", remoteok:"RemoteOK", himalayas:"Himalayas", weworkremotely:"We Work Remotely",
+  jobicy:"Jobicy", workingnomads:"Working Nomads", indeed:"Indeed", linkedin:"LinkedIn", totaljobs:"Totaljobs",
+  "cv-library":"CV-Library", glassdoor:"Glassdoor", guardian:"Guardian Jobs", charityjob:"CharityJob"};
+const FACT_KEYS = [["Email","email"],["Phone","phone"],["LinkedIn","linkedin"],["Right to work","right_to_work"],
+  ["Notice period","notice"],["Salary expectation","salary"],["Home setup","home_setup"]];
+
+// Everything changed on the phone lives here: {id: {status, applied_at, cover_letter, job}}
+const LS = "jg-state";
+let mine = {}; try { mine = JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) {}
+const saveMine = (push = true) => { try { localStorage.setItem(LS, JSON.stringify(mine)); } catch (e) { toast("Phone storage is full"); } if (push) schedulePush(); };
+
+let data = null, tab = "today", openId = null;
+try { const t = localStorage.getItem("jg-tab"); if (["today","applied"].includes(t)) tab = t; } catch (e) {}
+
+const toast = msg => { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2400); };
+const tileClass = s => "t" + ([...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % 5);
+const initial = j => esc(String(j.company || "?").trim().charAt(0).toUpperCase());
+const isToday = iso => { if (!iso) return false; const d = new Date(iso), n = new Date(); return d.toDateString() === n.toDateString(); };
+const ago = iso => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? `${Math.max(1, m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+const ub = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function decrypt(box, pass) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt:ub(box.salt), iterations:box.iter}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:ub(box.iv)}, key, ub(box.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function job(id) {
+  const fromData = data && data.jobs.find(j => j.id === id);
+  const m = mine[id] || {};
+  const base = fromData || m.job;
+  if (!base) return null;
+  return {...base, status: m.status || "new", applied_at: m.applied_at, cover_letter: m.cover_letter ?? base.cover_letter};
+}
+
+function card(j, mode) {
+  const url = safeUrl(j.apply_url);
+  const right = mode === "today"
+    ? `<span class="score" style="--p:${Number(j.score) || 0}" aria-label="${Number(j.score) || 0}% match"><span>${Number(j.score) || 0}</span></span>`
+    : `<span class="st st-${esc(j.status)}">${esc(STATUS[j.status] || j.status)}</span>`;
+  return `<li class="card">
+    <button class="row" data-act="open" data-id="${esc(j.id)}" aria-label="Open ${esc(j.title)} at ${esc(j.company)}">
+      <span class="tile ${tileClass(j.company)}" aria-hidden="true">${initial(j)}</span>
+      <span class="txt"><span class="nm">${esc(j.title)}</span><span class="sub">${esc(j.company)}</span></span>${right}
+    </button>
+    ${mode === "today" && j.why ? `<p class="why">${esc(j.why)}</p>` : ""}
+    <div class="meta"><span class="chip ${j.salary_text && j.salary_text !== "salary not listed" ? "hot" : ""}">${esc(j.salary_text || "salary not listed")}</span>
+      <span class="chip">${esc(SOURCE[j.source] || j.source || "")}</span><span class="chip v">${esc(VERSION[j.version] || "")}</span>
+      ${mode === "applied" && j.applied_at ? `<span class="chip">${esc(ago(j.applied_at))}</span>` : ""}</div>
+    ${mode === "today" ? `<div class="acts"><button class="btn go" data-act="open" data-id="${esc(j.id)}">Get ready to apply</button>${url ? `<a class="btn line" href="${esc(url)}" target="_blank" rel="noopener">Advert ↗</a>` : ""}</div>` : ""}
+  </li>`;
+}
+
+function render() {
+  if (!data) return;
+  const fresh = data.jobs.map(j => job(j.id)).filter(j => j.status === "new").sort((a, b) => (b.score || 0) - (a.score || 0));
+  const applied = Object.keys(mine).map(job).filter(j => j && ["applied","interview","rejected"].includes(j.status))
+    .sort((a, b) => String(b.applied_at || "").localeCompare(String(a.applied_at || "")));
+  const newToday = fresh.filter(j => isToday(j.added_at)).length;
+  const week = applied.filter(j => j.applied_at && Date.now() - new Date(j.applied_at) < 7 * 864e5).length;
+  $("#ringn").textContent = newToday;
+  $("#ringp").setAttribute("stroke-dashoffset", String(238.8 * (1 - Math.min(newToday, 40) / 40)));
+  $("#htitle").textContent = fresh.length ? `${fresh.length} remote job${fresh.length === 1 ? "" : "s"} ready for you` : "All caught up";
+  $("#hsub").textContent = `${week} applied this week · ${applied.filter(j => j.status === "interview").length} interviews`;
+  $("#last").innerHTML = `<i></i>Updated ${esc(ago(data.generated_at))}`;
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  $("#view").innerHTML = tab === "today"
+    ? `<section class="sec"><h2>New for you <small>best match first</small></h2>` + (fresh.length
+      ? `<ul class="list">${fresh.map(j => card(j, "today")).join("")}</ul>`
+      : `<div class="empty"><b>No new jobs right now</b><span>Fresh ones arrive at 7am and 3pm, once each has been checked as real, remote and open to the UK.</span></div>`) + `</section>`
+    : `<section class="sec"><h2>Applications <small>${applied.length}</small></h2>${syncOn() ? `<p class="hint" id="synced">${esc(syncMsg)}</p>` : ""}` + (applied.length
+      ? `<ul class="list">${applied.map(j => card(j, "applied")).join("")}</ul>`
+      : `<div class="empty"><b>No applications yet</b><span>When you've applied for a job, tap "I've applied" and it moves here so you can track it.</span></div>`) + `</section>`;
+  const typing = document.activeElement && document.activeElement.id === "cl";
+  if (openId && !typing) renderSheet();
+}
+
+let editingLetter = false;
+const words = t => (String(t || "").trim().match(/\S+/g) || []).length;
+const originalLetter = j => { const d = data && data.jobs.find(x => x.id === j.id); return d ? d.cover_letter : undefined; };
+const letterEdited = j => !!(mine[j.id] && mine[j.id].cover_letter != null && mine[j.id].cover_letter !== originalLetter(j));
+const fullName = () => (data && data.file_prefix ? data.file_prefix.replace(/_/g, " ") : "");
+const contactLine = () => { const f = (data && data.facts) || {}; return [f.phone, f.email, f.linkedin].filter(Boolean).join("  |  "); };
+const todayLong = () => new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
+const paras = t => String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+function letterHtml(j) {
+  return `<p class="pn">${esc(fullName())}</p><p class="pc">${esc(contactLine())}</p><p class="pd">${esc(todayLong())}</p>` +
+    paras(j.cover_letter).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+}
+
+// Small built-in PDF maker (A4, Helvetica) so the letter you see, edits included, is the letter you save.
+function letterPdf(j) {
+  const W = 595.28, H = 841.89, M = 62, LW = W - 2 * M;
+  const cv = document.createElement("canvas").getContext("2d");
+  const width = (txt, size, bold) => { cv.font = `${bold ? "bold " : ""}${size}px Helvetica, Arial, sans-serif`; return cv.measureText(txt).width; };
+  const MAP = {"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"€":128,"…":133};
+  const enc = s => [...s].map(ch => { const c = ch.charCodeAt(0); const b = MAP[ch] ?? (c < 256 ? c : 63);
+    const o = String.fromCharCode(b); return o === "(" || o === ")" || o === "\\" ? "\\" + o : o; }).join("");
+  const wrap = (txt, size, bold) => { const out = []; let line = "";
+    for (const w of txt.split(/\s+/).filter(Boolean)) { const t = line ? line + " " + w : w; if (line && width(t, size, bold) > LW) { out.push(line); line = w; } else line = t; }
+    if (line) out.push(line); return out; };
+  const pages = [[]]; let y = H - M;
+  const put = (txt, size, bold, gray, lead) => { if (y - lead < M) { pages.push([]); y = H - M; } y -= lead;
+    pages[pages.length - 1].push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${gray} g ${M} ${y.toFixed(2)} Td (${enc(txt)}) Tj ET`); };
+  put(fullName(), 22, true, 0, 22);
+  y -= 4; for (const l of wrap(contactLine(), 9, false)) put(l, 9, false, 0.4, 12);
+  y -= 14; put(todayLong(), 10.5, false, 0.25, 14);
+  y -= 8;
+  for (const p of paras(j.cover_letter)) {
+    for (const raw of p.split("\n")) for (const l of wrap(raw, 11, false)) put(l, 11, false, 0.08, 15.5);
+    y -= 7;
+  }
+  const objs = ["<< /Type /Catalog /Pages 2 0 R >>", null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+  const kids = [];
+  for (const ops of pages) {
+    const stream = ops.join("\n");
+    objs.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${objs.length} 0 R >>`);
+    kids.push(`${objs.length} 0 R`);
+  }
+  objs[1] = `<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${kids.length} >>`;
+  let out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(n => String(n).padStart(10, "0") + " 00000 n \n").join("");
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([Uint8Array.from(out, c => c.charCodeAt(0) & 255)], {type: "application/pdf"});
+}
+
+function renderSheet() {
+  const j = job(openId);
+  if (!j) { closeSheet(); return; }
+  const url = safeUrl(j.apply_url), hasCv = !!(data.cvs || {})[j.version];
+  const facts = data.facts || {};
+  const kw = [...(j.matched || []).map(k => `<span class="y">${esc(k)}</span>`), ...(j.missing || []).map(k => `<span class="n">${esc(k)}</span>`)].join("");
+  const acts = j.status === "new"
+    ? `<button class="btn dark" data-act="applied">I've applied ✓</button><button class="btn line" data-act="skip">Not for me</button>`
+    : j.status === "applied" ? `<button class="btn dark" data-act="interview">Got an interview</button><button class="btn line" data-act="rejected">Rejected</button>`
+    : j.status === "interview" ? `<button class="btn line" data-act="rejected">Mark rejected</button>` : "";
+  $("#pane").innerHTML = `<span class="grab" aria-hidden="true"></span>
+    <div class="row"><span class="tile ${tileClass(j.company)}" aria-hidden="true">${initial(j)}</span>
+      <span class="txt"><h2 id="ptitle">${esc(j.title)}</h2><span class="sub">${esc(j.company)}${j.location ? " · " + esc(j.location) : ""}</span></span></div>
+    <div class="meta"><span class="chip hot">${esc(j.salary_text || "salary not listed")}</span><span class="chip">${esc(SOURCE[j.source] || j.source || "")}</span>
+      ${j.status !== "new" ? `<span class="st st-${esc(j.status)}">${esc(STATUS[j.status] || j.status)}</span>` : ""}</div>
+    ${j.summary ? `<p>${esc(j.summary)}</p>` : ""}
+    ${url ? `<a class="btn go" href="${esc(url)}" target="_blank" rel="noopener">Open the application ↗</a>` : ""}
+    <div class="kit"><h3>1. Your CV: ${esc(VERSION[j.version] || "CV")}</h3>
+      <div class="acts wrap"><button class="btn dark" data-act="viewcv" ${hasCv ? "" : "disabled"}>View CV</button><button class="btn line" data-act="savecv" ${hasCv ? "" : "disabled"}>Save CV (PDF)</button></div>
+      <p class="hint">To attach it to an application, save it first. It goes to Files › Downloads.</p></div>
+    <div class="kit"><h3>2. Cover letter <small>${words(j.cover_letter)} words</small>${letterEdited(j) ? `<span class="edited">Edited</span>` : ""}</h3>
+      ${editingLetter
+        ? `<textarea id="cl" aria-label="Cover letter" style="min-height:360px">${esc(j.cover_letter || "")}</textarea>
+           <p class="hint" id="clhint">Changes save as you type and sync to your other devices.</p>
+           <div class="acts wrap"><button class="btn dark" data-act="doneletter">Done editing</button></div>`
+        : `<div class="paper" id="clview">${letterHtml(j)}</div>
+           <div class="acts wrap"><button class="btn dark" data-act="saveletter" style="flex-basis:100%">Save letter (PDF)</button><button class="btn line" data-act="copyletter">Copy text</button><button class="btn line" data-act="editletter">Edit</button></div>
+           <p class="hint">Save it to upload with your application, or copy the text into a cover letter box.</p>
+           ${letterEdited(j) ? `<button class="linkbtn" data-act="resetletter">Undo my changes and go back to the original</button>` : ""}`}</div>
+    <div class="kit"><h3>3. Details for the form</h3>
+      ${FACT_KEYS.filter(([, k]) => facts[k]).map(([label, k]) => `<div class="fact"><span><b>${esc(label)}</b>${esc(facts[k])}</span><button class="mini" data-act="copyfact" data-k="${esc(k)}" data-label="${esc(label)}">Copy</button></div>`).join("")}</div>
+    ${kw ? `<div><label class="l">Keywords from the advert · ${Number(j.score) || 0}% match</label><div class="kw">${kw}</div><p class="hint" style="margin-top:6px">Crossed out ones aren't on your CV, so they're not claimed.</p></div>` : ""}
+    <div class="acts wrap">${acts}<button class="btn line" data-act="close">Close</button></div>`;
+}
+
+function openSheet(id) { editingLetter = false; openId = id; $("#sheet").hidden = false; renderSheet(); $("#pane").scrollTop = 0; }
+function closeSheet() { openId = null; $("#sheet").hidden = true; }
+
+function setStatus(id, status, msg) {
+  const j = job(id); if (!j) return;
+  const {cover_letter, ...snapshot} = j;
+  mine[id] = {...(mine[id] || {}), status, job: {...snapshot, status: undefined}, t: Date.now()};
+  if (status === "applied") mine[id].applied_at = new Date().toISOString();
+  saveMine(); toast(msg); render();
+}
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg || "Copied"); }
+  catch (e) { toast("Couldn't copy. Press and hold to select instead."); }
+}
+const cvBlob = j => new Blob([ub(data.cvs[j.version])], {type: "application/pdf"});
+const cvName = j => who() + (CVFILE[j.version] || "CV.pdf");
+// Plain download, no share sheet. On iPhone it lands in Files > Downloads.
+function saveFile(blob, name, msg = "Saving CV…") {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast(msg);
+}
+let viewing = null;
+function viewCv(j) {
+  const img = data.cv_images && data.cv_images[j.version];
+  if (!img) { const u = URL.createObjectURL(cvBlob(j)); window.open(u, "_blank"); setTimeout(() => URL.revokeObjectURL(u), 60000); return; }
+  viewing = j;
+  const el = $("#cvimg"); el.src = "data:image/jpeg;base64," + img; el.classList.remove("zoom");
+  $("#viewer").hidden = false; $("#vpage").scrollTop = 0;
+}
+function closeViewer() { viewing = null; $("#viewer").hidden = true; }
+
+async function giveFile(blob, name) {
+  const file = new File([blob], name, {type: blob.type});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file]}); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+const clSave = {};
+document.addEventListener("input", e => {
+  if (e.target.id !== "cl" || !openId) return;
+  const id = openId, text = e.target.value;
+  clearTimeout(clSave[id]); $("#clhint").textContent = "Saving…";
+  clSave[id] = setTimeout(() => { mine[id] = {...(mine[id] || {}), cover_letter: text, t: Date.now()}; saveMine(); const h = $("#clhint"); if (h) h.textContent = "Saved on this phone ✓"; }, 600);
+});
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest(".tabs button");
+  if (t) { tab = t.dataset.tab; try { localStorage.setItem("jg-tab", tab); } catch (er) {} render(); window.scrollTo({top: 0}); return; }
+  if (e.target.id === "sheet") { closeSheet(); return; }
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act, j = job(b.dataset.id || openId);
+  if (act === "open") return openSheet(b.dataset.id);
+  if (act === "close") return closeSheet();
+  if (act === "vclose") return closeViewer();
+  if (act === "vsave") return viewing && saveFile(cvBlob(viewing), cvName(viewing));
+  if (act === "copyletter") return copy(j.cover_letter || "", "Cover letter copied");
+  if (act === "editletter") { editingLetter = true; renderSheet(); const t = $("#cl"); if (t) { t.focus(); t.setSelectionRange(0, 0); t.scrollTop = 0; } return; }
+  if (act === "doneletter") { editingLetter = false; renderSheet(); return; }
+  if (act === "saveletter") return saveFile(letterPdf(j), `${who()}Cover_Letter_${String(j.company).replace(/[^\w]+/g, "_").slice(0, 40)}.pdf`, "Saving letter…");
+  if (act === "resetletter") { if (mine[j.id]) { delete mine[j.id].cover_letter; mine[j.id].t = Date.now(); saveMine(); } renderSheet(); toast("Back to the original letter"); return; }
+  if (act === "copyfact") return copy((data.facts || {})[b.dataset.k] || "", b.dataset.label + " copied");
+  if (!j) return;
+  if (act === "viewcv") return viewCv(j);
+  if (act === "savecv") return saveFile(cvBlob(j), cvName(j));
+  if (act === "applied") { setStatus(j.id, "applied", "Nice one. Moved to Applied ✓"); closeSheet(); }
+  else if (act === "skip") { setStatus(j.id, "skipped", "Hidden. It won't come back"); closeSheet(); }
+  else if (act === "interview") setStatus(j.id, "interview", "Interview! 🎉");
+  else if (act === "rejected") setStatus(j.id, "rejected", "Marked rejected");
+});
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (viewing) closeViewer(); else if (openId) closeSheet(); });
+document.addEventListener("click", e => { if (e.target.id === "cvimg") e.target.classList.toggle("zoom"); });
+
+// ---- Sync between devices: an encrypted copy of `mine` lives in a private GitHub repo. ----
+const b64e = bytes => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+async function encryptBox(obj, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 150000;
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt, iterations:iter}, base, {name:"AES-GCM", length:256}, false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+  return {v:1, salt:b64e(salt), iv:b64e(iv), iter, ct:b64e(ct)};
+}
+let syncSha = null, pushTimer = null, pushing = false;
+const syncOn = () => !!(data && data.sync && data.sync.token);
+const ghUrl = () => `https://api.github.com/repos/${data.sync.repo}/contents/${data.sync.path || "state.json"}`;
+const ghHeaders = () => ({Authorization: "Bearer " + data.sync.token, Accept: "application/vnd.github+json"});
+// newest change wins per job; an entry with no timestamp counts as oldest
+function mergeIn(remote) {
+  let changed = false;
+  for (const [id, r] of Object.entries(remote || {})) {
+    const l = mine[id];
+    if (!l || (r.t || 0) > (l.t || 0)) { mine[id] = r; changed = true; }
+  }
+  return changed;
+}
+async function fetchRemote(pass) {
+  const res = await fetch(ghUrl() + "?t=" + Date.now(), {headers: ghHeaders(), cache: "no-store"});
+  if (res.status === 404) { syncSha = null; return null; }
+  if (!res.ok) throw new Error("sync " + res.status);
+  const file = await res.json(); syncSha = file.sha;
+  const text = new TextDecoder().decode(ub(file.content.replace(/\s/g, "")));
+  // locked with an old passcode: start fresh from this device rather than getting stuck
+  try { return await decrypt(JSON.parse(text), pass); } catch (e) { if (e.name === "OperationError") return null; throw e; }
+}
+async function syncPull(pass) {
+  if (!syncOn()) return;
+  try {
+    const remote = await fetchRemote(pass);
+    const changed = mergeIn(remote);
+    saveMine(false); if (changed) render();
+    // first sync from this device, or this device knows something the other doesn't: send it up
+    if (!remote || Object.keys(mine).some(id => !remote[id] || (mine[id].t || 0) > (remote[id].t || 0))) schedulePush(0);
+    setSynced(true);
+  } catch (e) { setSynced(false); }
+}
+function schedulePush(delay = 1200) {
+  if (!syncOn()) return;
+  clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, delay);
+}
+async function pushNow(attempt = 0) {
+  const pass = localStorage.getItem("jg-pass"); if (!pass || !syncOn()) return;
+  if (pushing) { schedulePush(); return; }
+  pushing = true;
+  try {
+    if (mergeIn(await fetchRemote(pass))) { saveMine(false); render(); }
+    const body = {message: "sync", content: b64e(new TextEncoder().encode(JSON.stringify(await encryptBox(mine, pass))))};
+    if (syncSha) body.sha = syncSha;
+    const res = await fetch(ghUrl(), {method: "PUT", headers: {...ghHeaders(), "Content-Type": "application/json"}, body: JSON.stringify(body)});
+    if ((res.status === 409 || res.status === 422) && attempt < 2) { pushing = false; return pushNow(attempt + 1); }
+    if (!res.ok) throw new Error("sync " + res.status);
+    syncSha = (await res.json()).content.sha; setSynced(true);
+  } catch (e) { setSynced(false); }
+  finally { pushing = false; }
+}
+let syncMsg = "Syncing…";
+function setSynced(ok) { syncMsg = ok ? "Synced with your other devices ✓" : "Couldn't sync just now. It'll try again."; const el = $("#synced"); if (el) el.textContent = syncMsg; }
+
+async function load(pass) {
+  const res = await fetch("data.json?t=" + Date.now(), {cache: "no-store"});
+  if (!res.ok) throw new Error("fetch");
+  data = await decrypt(await res.json(), pass);
+  // forget phone-side notes about jobs that were never acted on and have dropped out of the feed
+  const live = new Set(data.jobs.map(j => j.id));
+  for (const [id, m] of Object.entries(mine)) if (!live.has(id) && !["applied","interview","rejected"].includes(m.status)) delete mine[id];
+  saveMine(false);
+  $("#lock").hidden = true; render();
+  await syncPull(pass);
+}
+
+async function start() {
+  const pass = localStorage.getItem("jg-pass");
+  if (!pass) { $("#lock").hidden = false; return; }
+  try { await load(pass); }
+  catch (e) {
+    if (e.name === "OperationError") { localStorage.removeItem("jg-pass"); $("#lock").hidden = false; $("#lockerr").textContent = "That passcode didn't work. Try again."; }
+    else { $("#last").innerHTML = "<i></i>Offline"; if (!data) toast("Can't reach the internet right now"); }
+  }
+}
+$("#lockform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pass = $("#pass").value.trim().toLowerCase();
+  $("#lockerr").textContent = "Unlocking…";
+  try { await load(pass); localStorage.setItem("jg-pass", pass); $("#lockerr").textContent = ""; }
+  catch (er) { $("#lockerr").textContent = er.name === "OperationError" ? "That passcode didn't work. Try again." : "Can't reach the internet right now."; }
+});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && localStorage.getItem("jg-pass")) start(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+start();
+}
+</script>
+</body>
+</html>
